@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hotel Proposal — Shareable Page</title>
+  <style>
+    :root{
+      --bg:#f7f9fc;
+      --card:#ffffff;
+      --accent:#0077cc;
+      --accent-2:#005fa3;
+      --muted:#666;
+      --maxw:880px;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      margin:0;
+      background:linear-gradient(180deg,#eef5fb, #f7f9fc);
+      color:#0b1720;
+      padding:24px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+    }
+    .card{
+      width:100%;
+      max-width:var(--maxw);
+      background:var(--card);
+      border-radius:14px;
+      box-shadow:0 6px 30px rgba(10,30,60,0.08);
+      padding:28px;
+    }
+    header {
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+    .texts{flex:1; padding-right:12px}
+    h1{
+      margin:0 0 6px 0;
+      font-size:1.6rem;
+      line-height:1.06;
+      letter-spacing: -0.2px;
+    }
+    h2{ margin:0 0 10px 0; font-size:1rem; color:var(--muted); font-weight:600; }
+    p.lead{ margin:0 0 10px 0; color:var(--muted); }
+    .controls{ display:flex; gap:8px; align-items:center; }
+    .btn {
+      background:var(--accent);
+      color:#fff;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+    }
+    .btn.secondary{ background:#eef4fb; color:var(--accent); font-weight:700 }
+    .btn.ghost{ background:transparent; color:var(--accent); padding:6px 8px; border-radius:8px; border:1px solid rgba(0,0,0,0.04) }
+    .layout{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:18px;
+      margin-top:18px;
+    }
+    .button-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+    }
+    @media (max-width:680px){
+      .button-grid{ grid-template-columns:repeat(2,1fr) }
+      header{ flex-direction:column; align-items:stretch; gap:12px }
+    }
+    .link-btn{
+      background:linear-gradient(180deg, var(--accent), var(--accent-2));
+      color:white;
+      padding:16px;
+      border-radius:12px;
+      text-align:center;
+      font-weight:700;
+      font-size:1rem;
+      text-decoration:none;
+      display:block;
+      box-shadow:0 6px 18px rgba(0,119,204,0.18);
+      user-select:none;
+      -webkit-user-select:none;
+      touch-action:manipulation;
+    }
+    .link-btn.small{ padding:10px; font-size:0.95rem }
+    .info{ font-size:0.86rem; color:var(--muted) }
+    .editor-panel{
+      border-top:1px dashed #e6eef8;
+      padding-top:14px;
+      margin-top:6px;
+    }
+    .form-row{ display:flex; gap:8px; margin-bottom:8px; align-items:center; }
+    .form-row label{ width:86px; font-size:0.9rem; color:#334; }
+    .form-row input[type="text"], .form-row textarea{
+      flex:1;
+      padding:8px 10px;
+      border-radius:8px;
+      border:1px solid #d8e9fb;
+      background:#fbfeff;
+      font-size:0.95rem;
+    }
+    textarea{ min-height:64px; resize:vertical; }
+    .small{ font-size:0.85rem; color:#4b5563 }
+    .muted{ color:var(--muted) }
+    footer{ margin-top:14px; display:flex; gap:8px; justify-content:flex-end; align-items:center }
+    .note{ font-size:0.85rem; color:#4f5b66 }
+    .copy-ok{ color:green; font-weight:700; margin-left:8px; font-size:0.9rem }
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <header>
+      <div class="texts" aria-live="polite">
+        <h1 id="title" contenteditable="false">Hotel Sunshine — Proposal</h1>
+        <h2 id="subtitle" contenteditable="false">An unforgettable stay with premium services</h2>
+        <p class="lead" id="lead" contenteditable="false">
+          Welcome! This proposal highlights the facilities, room types, special offers, and dining options. Tap Edit to customize and Save to create a shareable link.
+        </p>
+      </div>
+      <div class="controls">
+        <button id="editBtn" class="btn secondary" type="button">Edit</button>
+        <button id="saveBtn" class="btn" type="button" style="display:none">Save & Generate URL</button>
+        <button id="copyUrlBtn" class="btn ghost" type="button" title="Copy current URL">Copy link</button>
+      </div>
+    </header>
+
+    <section class="layout" aria-label="Buttons">
+      <div class="button-grid" id="buttonGrid" aria-label="Call-to-action buttons">
+        <!-- Buttons inserted via JS -->
+      </div>
+
+      <div class="editor-panel" id="editor" style="display:none;" aria-hidden="true">
+        <form id="editForm" onsubmit="return false;">
+          <div class="form-row">
+            <label for="titleInput">Title</label>
+            <input id="titleInput" type="text" />
+          </div>
+          <div class="form-row">
+            <label for="subtitleInput">Subtitle</label>
+            <input id="subtitleInput" type="text" />
+          </div>
+          <div class="form-row">
+            <label for="leadInput">Lead</label>
+            <textarea id="leadInput"></textarea>
+          </div>
+
+          <hr style="border:none;border-top:1px solid #eef6fb;margin:12px 0"/>
+
+          <div id="buttonsEditContainer">
+            <!-- button inputs inserted by JS -->
+          </div>
+
+          <footer>
+            <button id="resetBtn" class="btn secondary" type="button">Reset</button>
+            <div style="flex:1"></div>
+            <button id="saveFromEditor" class="btn" type="button">Save & Generate URL</button>
+          </footer>
+        </form>
+      </div>
+
+      <div class="info">
+        <div class="note">Tip: Use "Save & Generate URL" to produce a shareable link containing your edits. The link will be copied automatically.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      const DEFAULT = {
+        title: "Hotel Sunshine — Proposal",
+        subtitle: "An unforgettable stay with premium services",
+        lead: "Welcome! This proposal highlights the facilities, room types, special offers, and dining options. Tap Edit to customize and Save to create a shareable link.",
+        buttons: [
+          { label: "Book Now", url: "https://example.com/book" },
+          { label: "Rooms & Suites", url: "https://example.com/rooms" },
+          { label: "Dining Menu", url: "https://example.com/dining" },
+          { label: "Spa & Wellness", url: "https://example.com/spa" },
+          { label: "Events & Meetings", url: "https://example.com/events" },
+          { label: "Contact Us", url: "https://example.com/contact" }
+        ]
+      };
+
+      const $ = selector => document.querySelector(selector);
+      const $all = selector => document.querySelectorAll(selector);
+
+      const titleEl = $('#title');
+      const subtitleEl = $('#subtitle');
+      const leadEl = $('#lead');
+      const buttonGrid = $('#buttonGrid');
+
+      const editBtn = $('#editBtn');
+      const saveBtn = $('#saveBtn');
+      const copyUrlBtn = $('#copyUrlBtn');
+      const editorPanel = $('#editor');
+      const editForm = $('#editForm');
+      const titleInput = $('#titleInput');
+      const subtitleInput = $('#subtitleInput');
+      const leadInput = $('#leadInput');
+      const buttonsEditContainer = $('#buttonsEditContainer');
+      const resetBtn = $('#resetBtn');
+      const saveFromEditorBtn = $('#saveFromEditor');
+
+      // Utility: read data parameter if present
+      function loadFromURL() {
+        const params = new URLSearchParams(location.search);
+        const dataParam = params.get('data');
+        if (!dataParam) return DEFAULT;
+        try {
+          const decoded = decodeURIComponent(dataParam);
+          const parsed = JSON.parse(decoded);
+          // basic validation: ensure 6 buttons exist
+          if (!parsed.buttons || !Array.isArray(parsed.buttons) || parsed.buttons.length !== 6) {
+            parsed.buttons = DEFAULT.buttons;
+          }
+          return Object.assign({}, DEFAULT, parsed);
+        } catch (e) {
+          console.warn('Failed to parse data from URL:', e);
+          return DEFAULT;
+        }
+      }
+
+      // Render buttons and text
+      function render(data) {
+        titleEl.textContent = data.title;
+        subtitleEl.textContent = data.subtitle;
+        leadEl.textContent = data.lead;
+
+        buttonGrid.innerHTML = '';
+        data.buttons.forEach((b, idx) => {
+          const a = document.createElement('a');
+          a.className = 'link-btn';
+          if (idx >= 3) a.classList.add('small'); // slightly smaller for lower row
+          a.href = b.url || '#';
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = b.label || ('Button ' + (idx+1));
+          a.setAttribute('role','button');
+          a.setAttribute('aria-label', b.label || ('Link ' + (idx+1)));
+          // ensure touch responsiveness: no JS needed; anchors handle it
+          buttonGrid.appendChild(a);
+        });
+      }
+
+      // Populate editor inputs
+      function openEditor(data) {
+        editorPanel.style.display = 'block';
+        editorPanel.setAttribute('aria-hidden','false');
+        titleInput.value = data.title;
+        subtitleInput.value = data.subtitle;
+        leadInput.value = data.lead;
+        buttonsEditContainer.innerHTML = '';
+        data.buttons.forEach((b, i) => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'form-row';
+          wrapper.style.alignItems = 'flex-start';
+          wrapper.innerHTML = `
+            <label style="width:72px">Button ${i+1}</label>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+              <input type="text" class="btn-label" data-index="${i}" placeholder="Label" value="${escapeHtml(b.label)}" />
+              <input type="text" class="btn-url" data-index="${i}" placeholder="https://..." value="${escapeHtml(b.url)}" />
+            </div>
+          `;
+          buttonsEditContainer.appendChild(wrapper);
+        });
+      }
+
+      function escapeHtml(s){
+        return String(s || '').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+
+      function collectFromEditor(){
+        const data = {
+          title: titleInput.value.trim() || DEFAULT.title,
+          subtitle: subtitleInput.value.trim() || DEFAULT.subtitle,
+          lead: leadInput.value.trim() || DEFAULT.lead,
+          buttons: []
+        };
+        const labels = Array.from(buttonsEditContainer.querySelectorAll('.btn-label'));
+        const urls = Array.from(buttonsEditContainer.querySelectorAll('.btn-url'));
+        for (let i=0;i<labels.length;i++){
+          const label = labels[i].value.trim() || DEFAULT.buttons[i].label;
+          const url = urls[i].value.trim() || DEFAULT.buttons[i].url;
+          data.buttons.push({label, url});
+        }
+        // if user edited less/more, ensure length 6:
+        while (data.buttons.length < 6) data.buttons.push(DEFAULT.buttons[data.buttons.length] || {label:'Link', url:'#'});
+        data.buttons = data.buttons.slice(0,6);
+        return data;
+      }
+
+      function updateURLWithData(data, copy=true){
+        try {
+          const encoded = encodeURIComponent(JSON.stringify(data));
+          const newUrl = location.origin + location.pathname + '?data=' + encoded;
+          history.replaceState(null, '', newUrl);
+          if (copy) {
+            navigator.clipboard && navigator.clipboard.writeText(newUrl).then(()=>{
+              showCopyFeedback(true);
+            }).catch(()=>{
+              showCopyFeedback(false);
+            });
+          }
+        } catch (e) {
+          console.warn('Failed to generate URL:', e);
+        }
+      }
+
+      function showCopyFeedback(ok){
+        const original = copyUrlBtn.innerText;
+        if (ok) {
+          copyUrlBtn.innerText = 'Link copied';
+          copyUrlBtn.classList.add('ghost');
+        } else {
+          copyUrlBtn.innerText = 'Copy failed';
+        }
+        setTimeout(()=>{ copyUrlBtn.innerText = original; }, 1800);
+      }
+
+      // Reset to default
+      function resetToDefault(){
+        render(DEFAULT);
+        updateURLWithData(DEFAULT, false);
+      }
+
+      // Initialize page
+      let currentData = loadFromURL();
+      render(currentData);
+
+      // Event handlers
+      editBtn.addEventListener('click', () => {
+        openEditor(currentData);
+        editBtn.style.display = 'none';
+        saveBtn.style.display = 'inline-block';
+        editorPanel.style.display = 'block';
+        editorPanel.setAttribute('aria-hidden','false');
+        // scroll to editor on small screens
+        editorPanel.scrollIntoView({behavior:'smooth', block:'center'});
+      });
+
+      // Top-right save button (same as Save from editor)
+      saveBtn.addEventListener('click', () => {
+        const newData = collectFromEditor();
+        currentData = newData;
+        render(currentData);
+        updateURLWithData(currentData, true);
+        editBtn.style.display = 'inline-block';
+        saveBtn.style.display = 'none';
+        editorPanel.style.display = 'none';
+        editorPanel.setAttribute('aria-hidden','true');
+      });
+
+      saveFromEditorBtn.addEventListener('click', () => {
+        const newData = collectFromEditor();
+        currentData = newData;
+        render(currentData);
+        updateURLWithData(currentData, true);
+        editBtn.style.display = 'inline-block';
+        saveBtn.style.display = 'none';
+        editorPanel.style.display = 'none';
+        editorPanel.setAttribute('aria-hidden','true');
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (confirm('Reset proposal to defaults?')) {
+          currentData = DEFAULT;
+          openEditor(currentData);
+          render(currentData);
+          updateURLWithData(DEFAULT, false);
+        }
+      });
+
+      copyUrlBtn.addEventListener('click', () => {
+        const url = location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(()=> showCopyFeedback(true)).catch(()=> showCopyFeedback(false));
+        } else {
+          // fallback
+          const ta = document.createElement('textarea');
+          ta.value = url; document.body.appendChild(ta);
+          ta.select(); try { document.execCommand('copy'); showCopyFeedback(true); } catch { showCopyFeedback(false); }
+          ta.remove();
+        }
+      });
+
+      // Close editor when clicking outside (optional UX)
+      document.addEventListener('click', (e)=>{
+        // ignore if click inside editor or on edit controls
+        if (editorPanel.contains(e.target) || editBtn.contains(e.target) || saveFromEditorBtn.contains(e.target) || saveBtn.contains(e.target)) return;
+        // hide the editor if visible
+        if (editorPanel.style.display !== 'none' && !e.target.matches('input,textarea,button,a')) {
+          // do nothing — keep editor open to avoid accidental close. (You can change this behaviour)
+        }
+      });
+
+      // Accessibility: allow pressing Enter on top save to open editor if hidden
+      document.addEventListener('keydown', (e)=>{
+        if ((e.key === 'e' || e.key === 'E') && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault(); editBtn.click();
+        }
+      });
+
+      // Expose for debugging (optional)
+      window.hotelProposal = {
+        load: (data)=>{ currentData = data; render(data); updateURLWithData(data,false); },
+        reset: resetToDefault
+      };
+
+    })();
+  </script>
+</body>
+</html>
